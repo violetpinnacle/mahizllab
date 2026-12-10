@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ta">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>மகிழ் ஆய்வகம் | MAHIZL LAB Billing</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand"><img id="topLogo" src="assets/mahizl-lab-logo.webp" alt="MAHIZL LAB logo"><div><strong>மகிழ் ஆய்வகம்</strong><small>MAHIZL LAB &amp; RESEARCH</small></div></div>
+    <div class="top-actions">
+      <button class="secondary" id="newBtn">New bill</button><button class="secondary" id="savedBtn">Saved bills</button><button class="secondary" id="profileBtn">Office Profile</button>
+      <label class="print-choice">Print style <select id="printMode"><option value="bw">Black &amp; white</option><option value="color">Color</option></select></label>
+      <button class="primary" id="printBtn">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="editor no-print">
+      <div class="section-heading"><div><span class="eyebrow">INVOICE WORKSPACE</span><h1>Create or edit bill</h1></div><span id="editStatus" class="status">New invoice</span></div>
+      <div class="mode-switch">
+        <label class="mode-option"><input type="radio" name="billMode" value="gst" checked> GST invoice</label>
+        <label class="mode-option"><input type="radio" name="billMode" value="non-gst"> Non-GST bill</label>
+      </div>
+      <div class="form-grid">
+        <label>Invoice number<input id="invoiceNo" placeholder="ML/2026-27/001"></label>
+        <label>Invoice date<input id="invoiceDate" type="date"></label>
+        <label>Customer / Client name<input id="customerName" placeholder="Client name"></label>
+        <label>Phone<input id="customerPhone" placeholder="Mobile number"></label>
+        <label>Email<input id="customerEmail" type="email" placeholder="Email address"></label>
+        <label class="span-2">Billing address<textarea id="customerAddress" rows="2" placeholder="Full address"></textarea></label>
+        <label id="customerGstinWrap">Customer GSTIN<input id="customerGstin" placeholder="15-character GSTIN"></label>
+        <label id="placeSupplyWrap">Place of supply<input id="placeSupply" placeholder="Tamil Nadu"></label>
+        <label id="supplyTypeWrap">Tax treatment<select id="supplyType"><option value="intra">Intra-state (CGST + SGST)</option><option value="inter">Inter-state (IGST)</option></select></label>
+        <label id="supplierGstinWrap">Your GSTIN<input id="supplierGstin" placeholder="Enter your GSTIN if applicable"></label>
+      </div>
+
+      <div class="items-title"><h2>Services / Particulars</h2><button class="secondary small" id="addItemBtn">+ Add line</button></div>
+      <div class="item-editor-head"><span>Service description</span><span>SAC</span><span>Qty</span><span>Rate (₹)</span><span>GST %</span><span>Amount (₹)</span><span></span></div>
+      <div class="items-editor" id="itemsEditor"></div>
+
+      <div class="form-grid totals-inputs">
+        <label>Discount (₹)<input id="discount" type="number" min="0" step="0.01" value="0"></label>
+        
+        <label>Advance received (₹)<input id="advanceReceived" type="number" min="0" step="0.01" value="0" placeholder="0.00"></label>
+      </div>
+      <div class="optional-panel">
+        <label class="toggle-line"><input type="checkbox" id="showPayment"> Show Payment Information on invoice</label>
+        <label class="span-2">Payment details<textarea id="paymentInfo" rows="2" placeholder="Bank name, account number, IFSC, UPI ID, etc."></textarea></label>
+        <label class="toggle-line"><input type="checkbox" id="showTerms"> Show Terms &amp; Conditions on invoice</label>
+        <label class="span-2">Terms &amp; Conditions<textarea id="terms" rows="2" placeholder="Enter your terms and conditions"></textarea></label>
+      </div>
+      <div class="form-actions"><button class="secondary" id="saveBtn">Save bill</button><button class="primary" id="previewBtn">Update preview</button></div>
+      <p class="hint">Review every detail before printing. Saved bills stay in this computer's browser/app storage. Advance received is shown as a payment record; it does not change taxable value or GST calculation.</p>
+    </section>
+
+    <section class="preview-area">
+      <div class="preview-label no-print"><span>LIVE A4 PREVIEW</span><span>Review before printing</span></div>
+      <article class="invoice" id="invoicePreview">
+        <div class="invoice-head"><div class="invoice-title"><strong id="pDocTitle">TAX INVOICE</strong><small id="pInvoiceNo">Invoice No: —</small><small id="pInvoiceDate">Invoice Date: —</small></div><div class="seller-brand"><img id="invoiceWordmark" src="assets/mahizl-lab-wordmark.webp" alt="மகிழ் ஆய்வகம் - MAHIZL LAB"></div></div>
+        <div class="address-row">
+          <div class="seller-details"><h3>Billed by</h3><strong id="pOfficeName">மகிழ் ஆய்வகம்</strong><p id="pOfficeAddress"></p><p id="pOfficeContact"></p><p id="pSupplierGstin"></p></div>
+          <div><h3>Billed to</h3><strong id="pCustomerName">Customer name</strong><p id="pCustomerAddress">Customer address</p><p id="pCustomerContact"></p><p id="pCustomerGstin"></p></div>
+        </div>
+        <div class="supply-line" id="pSupplyLine"></div>
+        <table class="invoice-table"><thead><tr><th>Sl.</th><th>Service description</th><th>SAC</th><th>Qty</th><th>Rate (₹)</th><th>GST %</th><th>Amount (₹)</th></tr></thead><tbody id="pItems"></tbody></table>
+        <div class="invoice-lower">
+          <div class="payment-column"><div class="optional-print-block" id="pPaymentBlock"><h3>Bank &amp; Payment Details</h3><div class="payment-content"><p id="pPayment"></p><div class="qr-wrap" id="pQrWrap" hidden><span>UPI - Scan to Pay</span><img id="pQrImage" alt="UPI payment QR code"></div></div></div><div class="optional-print-block" id="pTermsBlock"><h3>Terms &amp; Conditions</h3><p id="pTerms"></p></div></div>
+          <div class="totals" id="pTotals"></div>
+        </div>
+        <div class="invoice-footer"><strong>Thank you for your business.</strong><div class="signature-label">Authorised Signature</div></div>
+        <div class="contact-strip" id="pContactStrip"></div>
+      </article>
+    </section>
+  </main>
+
+  <dialog id="profileDialog" class="no-print"><div class="dialog-head"><h2>Office Profile / Settings</h2><button class="icon-btn" id="closeProfile">✕</button></div>
+    <div class="form-grid profile-grid">
+      <label>Office name (Tamil)<input id="profileTamil" value="மகிழ் ஆய்வகம்"></label>
+      <label>Office name (English)<input id="profileEnglish" value="MAHIZL LAB & RESEARCH"></label>
+      <label class="span-2">Full address<textarea id="profileAddress" rows="3">#10, Ground Floor, Blue Nile Stay Complex, Opp. Registrar Office, Court Bus Stop, Thiruvaiyaru, Thanjavur - DT - 613204</textarea></label>
+      <label>Mobile number<input id="profileMobile" placeholder="Enter mobile number"></label>
+      <label>Email ID<input id="profileEmail" type="email" placeholder="Enter email"></label>
+      <label>GSTIN<input id="profileGstin" placeholder="Enter GSTIN"></label>
+      <label>Website (optional)<input id="profileWebsite" placeholder="Add website later"></label>
+      <label class="span-2">Location / Google Maps link<input id="profileLocation" placeholder="Paste Google Maps link (optional)"></label>
+      <label class="span-2">Bank details<textarea id="profileBank" rows="2" placeholder="Bank, account name, account number, IFSC"></textarea></label>
+      <label>UPI ID<input id="profileUpi" placeholder="name@bank"></label>
+      <label class="span-2">UPI QR image<input id="profileQr" type="file" accept="image/*"></label>
+      <label>Invoice prefix<input id="profilePrefix" value="ML"></label>
+      <label class="span-2">Logo image<input id="profileLogo" type="file" accept="image/*"></label>
+      <label class="span-2">Office name artwork<input id="profileWordmark" type="file" accept="image/*"></label>
+    </div>
+    <div class="form-actions"><button class="secondary" id="resetProfile">Reset default details</button><button class="primary" id="saveProfile">Save profile</button></div>
+    <p class="hint">Profile details are stored in this browser on this device. Website is optional and hidden on the invoice until entered.</p>
+  </dialog>
+  <dialog id="savedDialog" class="no-print"><div class="dialog-head"><h2>Saved bills</h2><button class="icon-btn" id="closeSaved">✕</button></div><div id="savedList"></div></dialog>
+  <div id="toast" class="toast no-print" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{
+  "name": "mahizl-lab-billing",
+  "version": "1.0.0",
+  "description": "Offline billing application for \u0bae\u0b95\u0bbf\u0bb4\u0bcd \u0b86\u0baf\u0bcd\u0bb5\u0b95\u0bae\u0bcd (MAHIZL LAB & RESEARCH)",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "in.mahizllab.billing",
+    "productName": "MAHIZL LAB Billing",
+    "files": [
+      "index.html",
+      "styles.css",
+      "app.js",
+      "assets/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
