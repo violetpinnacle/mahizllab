@@ -2,6 +2,9 @@ const $ = id => document.getElementById(id);
 const STORAGE_KEY = 'mahizlLabBills_v1';
 const SETTINGS_KEY = 'mahizlLabSettings_v1';
 const DEFAULT_COLOR = '#2e8344';
+const DEFAULT_SELLER_BOX = '#f1f1f2';
+const DEFAULT_BUYER_BOX = '#f1f1f2';
+const DEFAULT_TABLE_HEAD = '#4b4b4d';
 const DEFAULT_DESIGN = 'classic';
 const DEFAULT_BRAND_ALIGN = 'center';
 const DEFAULT_BRAND_GAP = 0.30;
@@ -18,6 +21,9 @@ const DEFAULT_PROFILE = {
   email: 'violetpinnacle@gmail.com',
   website: 'violetpinnacle.netlify.app',
   color: DEFAULT_COLOR,
+  sellerBoxColor: DEFAULT_SELLER_BOX,
+  buyerBoxColor: DEFAULT_BUYER_BOX,
+  tableHeadColor: DEFAULT_TABLE_HEAD,
   design: DEFAULT_DESIGN,
   brandAlign: DEFAULT_BRAND_ALIGN,
   brandGap: DEFAULT_BRAND_GAP,
@@ -76,14 +82,20 @@ function toast(msg) {
   setTimeout(() => t.classList.remove('show'), 2500);
 }
 
-function hexToRgb(hex) {
-  const clean = (hex || DEFAULT_COLOR).replace('#', '');
-  if (clean.length !== 6) return { r: 46, g: 131, b: 68 };
+function hexToRgb(hex, fallback = { r: 46, g: 131, b: 68 }) {
+  const clean = (hex || '').replace('#', '');
+  if (clean.length !== 6) return fallback;
   return {
     r: parseInt(clean.slice(0, 2), 16),
     g: parseInt(clean.slice(2, 4), 16),
     b: parseInt(clean.slice(4, 6), 16)
   };
+}
+
+function getContrastInk(hex) {
+  const { r, g, b } = hexToRgb(hex, { r: 75, g: 75, b: 77 });
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.62 ? '#171717' : '#ffffff';
 }
 
 function darkenHex(hex, percent = 25) {
@@ -125,10 +137,19 @@ function applyBrandingAndTheme(profile) {
   const dark = darkenHex(primary, 25);
   const { r, g, b } = hexToRgb(primary);
 
+  const sellerBg = p.sellerBoxColor || DEFAULT_SELLER_BOX;
+  const buyerBg = p.buyerBoxColor || DEFAULT_BUYER_BOX;
+  const tableHeadBg = p.tableHeadColor || DEFAULT_TABLE_HEAD;
+  const tableHeadInk = getContrastInk(tableHeadBg);
+
   document.documentElement.style.setProperty('--green', primary);
   document.documentElement.style.setProperty('--green-dark', dark);
   document.documentElement.style.setProperty('--green-soft', `rgba(${r}, ${g}, ${b}, 0.10)`);
   document.documentElement.style.setProperty('--green-border', `rgba(${r}, ${g}, ${b}, 0.28)`);
+  document.documentElement.style.setProperty('--seller-box-bg', sellerBg);
+  document.documentElement.style.setProperty('--buyer-box-bg', buyerBg);
+  document.documentElement.style.setProperty('--table-head-bg', tableHeadBg);
+  document.documentElement.style.setProperty('--table-head-ink', tableHeadInk);
 
   const gapVal = Number(p.brandGap) >= 0 ? Number(p.brandGap) : DEFAULT_BRAND_GAP;
   document.documentElement.style.setProperty('--brand-gap', `${gapVal}cm`);
@@ -226,7 +247,9 @@ function renderBrandImagesEditor() {
       reader.onload = () => {
         draftBrandImages[idx].src = String(reader.result);
         renderBrandImagesEditor();
-        toast('Image updated.');
+        renderBrandImages($('topBrandImages'), draftBrandImages, true);
+        renderBrandImages($('pBrandImages'), draftBrandImages, false);
+        toast('Image updated on top & bill.');
       };
       reader.readAsDataURL(file);
     };
@@ -622,6 +645,9 @@ function openProfile() {
   $('profileEmail').value = p.email;
   $('profileWebsite').value = p.website;
   $('profileColor').value = p.color || DEFAULT_COLOR;
+  $('profileSellerBoxColor').value = p.sellerBoxColor || DEFAULT_SELLER_BOX;
+  $('profileBuyerBoxColor').value = p.buyerBoxColor || DEFAULT_BUYER_BOX;
+  $('profileTableHeadColor').value = p.tableHeadColor || DEFAULT_TABLE_HEAD;
   $('profileDesign').value = p.design || DEFAULT_DESIGN;
   $('profileBrandAlign').value = p.brandAlign || DEFAULT_BRAND_ALIGN;
   $('profileBrandGap').value = Number(p.brandGap) >= 0 ? Number(p.brandGap) : DEFAULT_BRAND_GAP;
@@ -639,6 +665,9 @@ function saveProfile() {
     email: $('profileEmail').value.trim(),
     website: $('profileWebsite').value.trim(),
     color: $('profileColor').value || DEFAULT_COLOR,
+    sellerBoxColor: $('profileSellerBoxColor').value || DEFAULT_SELLER_BOX,
+    buyerBoxColor: $('profileBuyerBoxColor').value || DEFAULT_BUYER_BOX,
+    tableHeadColor: $('profileTableHeadColor').value || DEFAULT_TABLE_HEAD,
     design: $('profileDesign').value || DEFAULT_DESIGN,
     brandAlign: $('profileBrandAlign').value || DEFAULT_BRAND_ALIGN,
     brandGap: gapVal >= 0 ? gapVal : DEFAULT_BRAND_GAP,
@@ -650,7 +679,7 @@ function saveProfile() {
   applyBrandingAndTheme(profile);
   $('profileDialog').close();
   updatePreview();
-  toast('Profile & header images saved across web and billing.');
+  toast('Profile, colors & header images saved.');
 }
 
 $('profileBtn').onclick = openProfile;
@@ -658,10 +687,15 @@ $('closeProfile').onclick = () => $('profileDialog').close();
 $('cancelProfile').onclick = () => $('profileDialog').close();
 $('saveProfile').onclick = saveProfile;
 $('resetColorBtn').onclick = () => { $('profileColor').value = DEFAULT_COLOR; };
+$('resetSellerBoxBtn').onclick = () => { $('profileSellerBoxColor').value = DEFAULT_SELLER_BOX; };
+$('resetBuyerBoxBtn').onclick = () => { $('profileBuyerBoxColor').value = DEFAULT_BUYER_BOX; };
+$('resetTableHeadBtn').onclick = () => { $('profileTableHeadColor').value = DEFAULT_TABLE_HEAD; };
 
 $('resetBrandImagesBtn').onclick = () => {
   draftBrandImages = JSON.parse(JSON.stringify(DEFAULT_BRAND_IMAGES));
   renderBrandImagesEditor();
+  renderBrandImages($('topBrandImages'), draftBrandImages, true);
+  renderBrandImages($('pBrandImages'), draftBrandImages, false);
   toast('Default images restored.');
 };
 
@@ -684,7 +718,9 @@ $('addBrandImageBtn').onclick = () => {
         widthCm: 0
       });
       renderBrandImagesEditor();
-      toast('New header image added.');
+      renderBrandImages($('topBrandImages'), draftBrandImages, true);
+      renderBrandImages($('pBrandImages'), draftBrandImages, false);
+      toast('New header image added to top & bill.');
     };
     reader.readAsDataURL(file);
   };
