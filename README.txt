@@ -1,14 +1,17 @@
-MAHIZL LAB BILLING SOFTWARE
+MAHIZL LAB & RESEARCH BILLING SOFTWARE
 
-Branding: மகிழ் ஆய்வகம் | MAHIZL LAB & RESEARCH
+Files included:
+- index.html
+- app.js
+- styles.css
 
 HOW TO USE:
 1. Extract this folder.
-2. Keep index.html, app.js, styles.css, package.json and the electron folder together.
-3. Keep the assets folder beside them. It contains the Mahizl Lab logo and office-name artwork.
+2. Keep these three files together in the same folder.
+3. Keep your assets folder beside them, including assets/LOGO_2.webp.
 4. Open index.html in Chrome.
 
-The Office Profile button lets you enter Mahizl Lab address, contact number, email and website.
-Bank details and payment QR can be entered in the billing workspace.
+The QR image can be uploaded or changed from the Bank & Payment Details section.
+The bank details are editable in the billing workspace.
 
-This is a separate customer edition. Its local bill and settings storage keys are separate from the Violet Pinnacle edition.
+Note: This package does not include your logo image asset. Place LOGO_2.webp inside your assets folder.
