@@ -1,7 +1,7 @@
 {
-  "name": "mahizl-lab-billing",
+  "name": "mahizl-lab-research-billing",
   "version": "1.0.0",
-  "description": "Offline billing application for Mahizl Lab",
+  "description": "Offline billing application for MAHIZL LAB & RESEARCH",
   "main": "electron/main.js",
   "scripts": {
     "start": "electron .",
@@ -13,7 +13,7 @@
   },
   "build": {
     "appId": "in.mahizllab.billing",
-    "productName": "Mahizl Lab Billing",
+    "productName": "MAHIZL LAB & RESEARCH Billing",
     "files": [
       "index.html",
       "styles.css",
