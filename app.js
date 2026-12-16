@@ -16,6 +16,7 @@ const DEFAULT_BRAND_IMAGES = [
 
 const DEFAULT_PROFILE = {
   officeName: 'MAHIZL LAB & RESEARCH',
+  gstin: '',
   address: '#3, Ground Floor, Blue Nile Stay Complex,\nOpp. Registrar Office, Court Bus Stop,\nThiruvaiyaru, Thanjavur - 613204',
   contact: '6382379295',
   email: 'violetpinnacle@gmail.com',
@@ -193,7 +194,11 @@ function loadSettings() {
     .forEach(k => $(k).value = s[k] || '');
   qrDataUrl = s.qrDataUrl || '';
   refreshQrPreview();
-  applyBrandingAndTheme(getProfile());
+  const profile = getProfile();
+  if (!currentId && profile.gstin && !$('supplierGstin').value) {
+    $('supplierGstin').value = profile.gstin;
+  }
+  applyBrandingAndTheme(profile);
 }
 
 function refreshQrPreview() {
@@ -459,12 +464,13 @@ function updatePreview() {
   $('pFooterOffice').textContent = 'For ' + profile.officeName;
   $('pContactStrip').textContent = [profile.contact, profile.email, profile.website].filter(Boolean).join('  |  ');
 
+  const activeSupplierGstin = d.supplierGstin || profile.gstin || '';
   $('pCustomerName').textContent = d.customerName || 'Customer name';
   $('pCustomerAddress').textContent = d.customerAddress || 'Customer address';
   $('pCustomerContact').textContent = [d.customerPhone, d.customerEmail].filter(Boolean).join(' | ');
   $('pCustomerGstin').textContent = gst && d.customerGstin ? 'GSTIN  ' + d.customerGstin : '';
   $('pCustomerPan').textContent = d.customerPan ? 'PAN  ' + d.customerPan : '';
-  $('pSupplierGstin').textContent = gst && d.supplierGstin ? 'GSTIN  ' + d.supplierGstin : '';
+  $('pSupplierGstin').textContent = gst && activeSupplierGstin ? 'GSTIN  ' + activeSupplierGstin : '';
   $('pPlaceSupply').innerHTML = gst ? `Place of Supply <b>${esc(d.placeSupply || '—')}</b>` : '';
   $('pSupplyType').innerHTML = gst ? `Tax Type <b>${d.supplyType === 'intra' ? 'CGST + SGST' : 'IGST'}</b>` : '';
   $('pSacTitle').textContent = d.sacTitle || 'HSN / SAC';
@@ -640,6 +646,7 @@ function showSaved() {
 function openProfile() {
   const p = getProfile();
   $('profileOfficeName').value = p.officeName;
+  $('profileGstin').value = p.gstin || $('supplierGstin').value || '';
   $('profileAddress').value = p.address;
   $('profileContact').value = p.contact;
   $('profileEmail').value = p.email;
@@ -658,8 +665,10 @@ function openProfile() {
 
 function saveProfile() {
   const gapVal = Number($('profileBrandGap').value);
+  const gstinVal = $('profileGstin').value.trim().toUpperCase();
   const profile = {
     officeName: $('profileOfficeName').value.trim() || DEFAULT_PROFILE.officeName,
+    gstin: gstinVal,
     address: $('profileAddress').value.trim(),
     contact: $('profileContact').value.trim(),
     email: $('profileEmail').value.trim(),
@@ -676,10 +685,11 @@ function saveProfile() {
   const settings = getSettings();
   settings.profile = profile;
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  $('supplierGstin').value = gstinVal;
   applyBrandingAndTheme(profile);
   $('profileDialog').close();
   updatePreview();
-  toast('Profile, colors & header images saved.');
+  toast('Profile, GSTIN, colors & header images saved.');
 }
 
 $('profileBtn').onclick = openProfile;
