@@ -10,10 +10,10 @@
 
 <header class="topbar no-print">
   <div class="brand">
-    <img src="assets/LOGO_2.webp" alt="MAHIZL LAB &amp; RESEARCH logo">
+    <img id="topLogo" src="assets/LOGO_2.webp" alt="MAHIZL LAB &amp; RESEARCH logo">
     <div>
-      <strong>MAHIZL LAB &amp; RESEARCH</strong>
-      <small>மகிழ் ஆய்வகம்</small>
+      <strong id="topOfficeName">MAHIZL LAB &amp; RESEARCH</strong>
+      <small id="topTagline">மகிழ் ஆய்வகம்</small>
     </div>
   </div>
   <div class="top-actions">
@@ -147,7 +147,7 @@
           <img id="pLogo" src="assets/LOGO_2.webp" alt="MAHIZL LAB &amp; RESEARCH logo">
           <div>
             <strong id="pOfficeName">MAHIZL LAB &amp; RESEARCH</strong>
-            <small>மகிழ் ஆய்வகம்</small>
+            <small id="pTagline">மகிழ் ஆய்வகம்</small>
           </div>
         </div>
       </div>
@@ -244,18 +244,52 @@ Web: violetpinnacle.netlify.app</p>
 
 <dialog id="profileDialog">
   <div class="dialog-head">
-    <h2>Office Profile</h2>
+    <h2>Office Profile &amp; Design</h2>
     <button class="icon-btn" id="closeProfile">✕</button>
   </div>
-  <p class="profile-intro">Update your office details here. Changes will appear automatically on new invoices. Saved bills keep their original office details.</p>
+  <p class="profile-intro">Update your office details, billing color, logo, size (in cm), and design style. Changes apply immediately across the web interface and your invoices.</p>
   <div class="profile-form">
-    <label>Office name<input id="profileOfficeName" value="MAHIZL LAB &amp; RESEARCH"></label>
+    <div class="form-grid">
+      <label>Office name<input id="profileOfficeName" value="MAHIZL LAB &amp; RESEARCH"></label>
+      <label>Sub-title / Tagline<input id="profileTagline" value="மகிழ் ஆய்வகம்"></label>
+    </div>
     <label>Address<textarea id="profileAddress" rows="3">#3, Ground Floor, Blue Nile Stay Complex,
 Opp. Registrar Office, Court Bus Stop,
 Thiruvaiyaru, Thanjavur - 613204</textarea></label>
-    <label>Contact number<input id="profileContact" value="6382379295"></label>
-    <label>Email address<input id="profileEmail" type="email" value="violetpinnacle@gmail.com"></label>
+    <div class="form-grid">
+      <label>Contact number<input id="profileContact" value="6382379295"></label>
+      <label>Email address<input id="profileEmail" type="email" value="violetpinnacle@gmail.com"></label>
+    </div>
     <label>Website<input id="profileWebsite" value="violetpinnacle.netlify.app"></label>
+
+    <div class="form-grid">
+      <label>Billing color
+        <div class="color-control">
+          <input id="profileColor" type="color" value="#2e8344">
+          <button type="button" class="secondary small" id="resetColorBtn">Reset</button>
+        </div>
+      </label>
+      <label>Logo size (cm)
+        <input id="profileLogoCm" type="number" min="0.5" max="8" step="0.05" value="1.65" placeholder="e.g. 1.65">
+      </label>
+    </div>
+
+    <label>Invoice &amp; web design style
+      <select id="profileDesign">
+        <option value="classic">Classic</option>
+        <option value="modern">Modern Accent</option>
+        <option value="minimal">Minimal Clean</option>
+      </select>
+    </label>
+
+    <label>Office logo image
+      <input id="profileLogoUpload" type="file" accept="image/*">
+    </label>
+    <div class="qr-editor-preview">
+      <img id="profileLogoPreview" src="assets/LOGO_2.webp" alt="Office logo preview">
+      <span id="profileLogoHint">Current logo from assets/LOGO_2.webp</span>
+      <button type="button" class="secondary small" id="resetLogoBtn">Use Default Logo</button>
+    </div>
   </div>
   <div class="form-actions">
     <button class="secondary" id="cancelProfile">Cancel</button>
