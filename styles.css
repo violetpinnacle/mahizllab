@@ -3,7 +3,8 @@
   --green-dark: #216131;
   --green-soft: #eef7f0;
   --green-border: #c9decb;
-  --logo-size: 1.65cm;
+  --brand-gap: 0.3cm;
+  --brand-align: center;
   --ink: #222723;
   --muted: #69756c;
   --line: #dde5df;
@@ -25,7 +26,7 @@ body {
 .topbar {
   background: #fff;
   border-bottom: 1px solid var(--line);
-  padding: 12px 3%;
+  padding: 10px 3%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -35,31 +36,32 @@ body {
   z-index: 5;
 }
 
-.brand,
-.invoice-brand {
+.brand {
   display: flex;
-  align-items: center;
+  align-items: var(--brand-align, center);
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .brand img {
-  width: 46px;
-  height: 46px;
+  height: 44px;
+  width: auto;
+  max-width: 240px;
   object-fit: contain;
 }
 
-.brand strong {
-  display: block;
-  color: var(--green-dark);
-  letter-spacing: 1px;
+.invoice-brand {
+  display: flex;
+  align-items: var(--brand-align, center);
+  justify-content: flex-end;
+  gap: var(--brand-gap, 0.3cm);
+  margin-top: 14px;
+  flex-wrap: wrap;
 }
 
-.brand small {
+.invoice-brand img {
+  object-fit: contain;
   display: block;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 700;
-  margin-top: 3px;
 }
 
 .top-actions {
@@ -398,33 +400,6 @@ button {
   font-weight: 800;
 }
 
-.invoice-brand {
-  justify-content: flex-end;
-  max-width: 340px;
-  margin-top: 28px;
-}
-
-.invoice-brand img {
-  width: var(--logo-size, 1.65cm);
-  height: var(--logo-size, 1.65cm);
-  object-fit: contain;
-}
-
-.invoice-brand strong {
-  display: block;
-  font-size: 21px;
-  letter-spacing: .5px;
-  color: var(--green);
-}
-
-.invoice-brand small {
-  display: block;
-  font-size: 11px;
-  font-weight: 700;
-  color: #171717;
-  margin-top: 4px;
-}
-
 .address-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -686,7 +661,7 @@ button {
   font-size: 9px;
 }
 
-/* Design Variants (Applies to Web + Bill Preview + Print) */
+/* Design Variants */
 body.design-modern .topbar {
   border-bottom: 3px solid var(--green);
 }
@@ -726,7 +701,9 @@ dialog {
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 22px;
-  width: min(600px, 92vw);
+  width: min(650px, 94vw);
+  max-height: 90vh;
+  overflow-y: auto;
   box-shadow: 0 20px 70px #0003;
 }
 
@@ -841,6 +818,62 @@ dialog::backdrop {
   cursor: pointer;
 }
 
+.brand-images-editor {
+  display: grid;
+  gap: 10px;
+}
+
+.brand-img-card {
+  border: 1px solid var(--line);
+  background: #f8fbf9;
+  border-radius: 8px;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.brand-img-thumb {
+  width: 74px;
+  height: 74px;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.brand-img-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.brand-img-fields {
+  display: grid;
+  gap: 8px;
+}
+
+.brand-img-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+  align-items: end;
+}
+
+.brand-img-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.brand-img-actions button {
+  padding: 6px 8px;
+  font-size: 11px;
+}
+
 @media (max-width: 1100px) {
   .workspace {
     grid-template-columns: 1fr;
@@ -864,13 +897,6 @@ dialog::backdrop {
   .invoice {
     padding: 25px 18px;
     min-height: auto;
-  }
-  .invoice-brand strong {
-    font-size: 16px;
-  }
-  .invoice-brand img {
-    width: var(--logo-size, 45px);
-    height: var(--logo-size, 45px);
   }
   .address-row {
     gap: 8px;
@@ -954,10 +980,6 @@ dialog::backdrop {
   }
   .invoice-meta h1 {
     font-size: 25pt;
-  }
-  .invoice-brand img {
-    width: var(--logo-size, 1.65cm);
-    height: var(--logo-size, 1.65cm);
   }
   .address-row {
     gap: 5mm;
