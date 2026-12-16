@@ -9,13 +9,7 @@
 <body>
 
 <header class="topbar no-print">
-  <div class="brand">
-    <img id="topLogo" src="assets/LOGO_2.webp" alt="MAHIZL LAB &amp; RESEARCH logo">
-    <div>
-      <strong id="topOfficeName">MAHIZL LAB &amp; RESEARCH</strong>
-      <small id="topTagline">மகிழ் ஆய்வகம்</small>
-    </div>
-  </div>
+  <div class="brand" id="topBrandImages"></div>
   <div class="top-actions">
     <button class="secondary" id="newBtn">New bill</button>
     <button class="secondary" id="savedBtn">Saved bills</button>
@@ -143,13 +137,7 @@
           <div class="meta-line"><span>Invoice Date</span><strong id="pInvoiceDate">—</strong></div>
           <div class="meta-line"><span>Due Date</span><strong id="pDueDate">—</strong></div>
         </div>
-        <div class="invoice-brand">
-          <img id="pLogo" src="assets/LOGO_2.webp" alt="MAHIZL LAB &amp; RESEARCH logo">
-          <div>
-            <strong id="pOfficeName">MAHIZL LAB &amp; RESEARCH</strong>
-            <small id="pTagline">மகிழ் ஆய்வகம்</small>
-          </div>
-        </div>
+        <div class="invoice-brand" id="pBrandImages"></div>
       </div>
 
       <div class="address-row">
@@ -244,15 +232,12 @@ Web: violetpinnacle.netlify.app</p>
 
 <dialog id="profileDialog">
   <div class="dialog-head">
-    <h2>Office Profile &amp; Design</h2>
+    <h2>Office Profile &amp; Header Images</h2>
     <button class="icon-btn" id="closeProfile">✕</button>
   </div>
-  <p class="profile-intro">Update your office details, billing color, logo, size (in cm), and design style. Changes apply immediately across the web interface and your invoices.</p>
+  <p class="profile-intro">Upload your logo, office name image, or additional header images, and adjust each image's size (in cm) and alignment.</p>
   <div class="profile-form">
-    <div class="form-grid">
-      <label>Office name<input id="profileOfficeName" value="MAHIZL LAB &amp; RESEARCH"></label>
-      <label>Sub-title / Tagline<input id="profileTagline" value="மகிழ் ஆய்வகம்"></label>
-    </div>
+    <label>Office name (for Billed By &amp; Footer)<input id="profileOfficeName" value="MAHIZL LAB &amp; RESEARCH"></label>
     <label>Address<textarea id="profileAddress" rows="3">#3, Ground Floor, Blue Nile Stay Complex,
 Opp. Registrar Office, Court Bus Stop,
 Thiruvaiyaru, Thanjavur - 613204</textarea></label>
@@ -269,26 +254,37 @@ Thiruvaiyaru, Thanjavur - 613204</textarea></label>
           <button type="button" class="secondary small" id="resetColorBtn">Reset</button>
         </div>
       </label>
-      <label>Logo size (cm)
-        <input id="profileLogoCm" type="number" min="0.5" max="8" step="0.05" value="1.65" placeholder="e.g. 1.65">
+      <label>Design style
+        <select id="profileDesign">
+          <option value="classic">Classic</option>
+          <option value="modern">Modern Accent</option>
+          <option value="minimal">Minimal Clean</option>
+        </select>
       </label>
     </div>
 
-    <label>Invoice &amp; web design style
-      <select id="profileDesign">
-        <option value="classic">Classic</option>
-        <option value="modern">Modern Accent</option>
-        <option value="minimal">Minimal Clean</option>
-      </select>
-    </label>
+    <div class="form-grid">
+      <label>Image alignment
+        <select id="profileBrandAlign">
+          <option value="center">Center aligned</option>
+          <option value="flex-start">Top aligned</option>
+          <option value="flex-end">Bottom aligned</option>
+        </select>
+      </label>
+      <label>Space between images (cm)
+        <input id="profileBrandGap" type="number" min="0" max="5" step="0.05" value="0.30">
+      </label>
+    </div>
 
-    <label>Office logo image
-      <input id="profileLogoUpload" type="file" accept="image/*">
-    </label>
-    <div class="qr-editor-preview">
-      <img id="profileLogoPreview" src="assets/LOGO_2.webp" alt="Office logo preview">
-      <span id="profileLogoHint">Current logo from assets/LOGO_2.webp</span>
-      <button type="button" class="secondary small" id="resetLogoBtn">Use Default Logo</button>
+    <div class="brand-images-section">
+      <div class="items-title" style="margin: 6px 0 8px;">
+        <h3 style="font-size: 13px; margin: 0;">Header Images (Logo, Office Name, Badges)</h3>
+        <div style="display: flex; gap: 6px;">
+          <button type="button" class="secondary small" id="resetBrandImagesBtn">Reset Defaults</button>
+          <button type="button" class="primary small" id="addBrandImageBtn">+ Add Image</button>
+        </div>
+      </div>
+      <div id="brandImagesEditor" class="brand-images-editor"></div>
     </div>
   </div>
   <div class="form-actions">
