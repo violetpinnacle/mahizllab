@@ -1,15 +1,25 @@
 const $ = id => document.getElementById(id);
 const STORAGE_KEY = 'mahizlLabBills_v1';
 const SETTINGS_KEY = 'mahizlLabSettings_v1';
+const DEFAULT_COLOR = '#2e8344';
+const DEFAULT_LOGO = 'assets/LOGO_2.webp';
+const DEFAULT_LOGO_CM = 1.65;
+const DEFAULT_DESIGN = 'classic';
+
 const DEFAULT_PROFILE = {
   officeName: 'MAHIZL LAB & RESEARCH',
+  tagline: 'மகிழ் ஆய்வகம்',
   address: '#3, Ground Floor, Blue Nile Stay Complex,\nOpp. Registrar Office, Court Bus Stop,\nThiruvaiyaru, Thanjavur - 613204',
   contact: '6382379295',
   email: 'violetpinnacle@gmail.com',
-  website: 'violetpinnacle.netlify.app'
+  website: 'violetpinnacle.netlify.app',
+  color: DEFAULT_COLOR,
+  logoSrc: DEFAULT_LOGO,
+  logoCm: DEFAULT_LOGO_CM,
+  design: DEFAULT_DESIGN
 };
 
-let currentId = null, itemCounter = 0, qrDataUrl = '';
+let currentId = null, itemCounter = 0, qrDataUrl = '', draftLogoSrc = DEFAULT_LOGO;
 const today = new Date().toISOString().slice(0, 10);
 
 function makeId() {
@@ -61,6 +71,55 @@ function toast(msg) {
   setTimeout(() => t.classList.remove('show'), 2500);
 }
 
+function hexToRgb(hex) {
+  const clean = (hex || DEFAULT_COLOR).replace('#', '');
+  if (clean.length !== 6) return { r: 46, g: 131, b: 68 };
+  return {
+    r: parseInt(clean.slice(0, 2), 16),
+    g: parseInt(clean.slice(2, 4), 16),
+    b: parseInt(clean.slice(4, 6), 16)
+  };
+}
+
+function darkenHex(hex, percent = 25) {
+  const { r, g, b } = hexToRgb(hex);
+  const factor = Math.max(0, Math.min(1, 1 - percent / 100));
+  return `#${[r, g, b].map(x => Math.round(x * factor).toString(16).padStart(2, '0')).join('')}`;
+}
+
+function applyBrandingAndTheme(profile) {
+  const p = { ...DEFAULT_PROFILE, ...(profile || {}) };
+  const primary = p.color || DEFAULT_COLOR;
+  const dark = darkenHex(primary, 25);
+  const { r, g, b } = hexToRgb(primary);
+
+  document.documentElement.style.setProperty('--green', primary);
+  document.documentElement.style.setProperty('--green-dark', dark);
+  document.documentElement.style.setProperty('--green-soft', `rgba(${r}, ${g}, ${b}, 0.10)`);
+  document.documentElement.style.setProperty('--green-border', `rgba(${r}, ${g}, ${b}, 0.28)`);
+
+  const cmVal = Number(p.logoCm) > 0 ? Number(p.logoCm) : DEFAULT_LOGO_CM;
+  document.documentElement.style.setProperty('--logo-size', `${cmVal}cm`);
+
+  const finalLogo = p.logoSrc || DEFAULT_LOGO;
+  if ($('topLogo')) $('topLogo').src = finalLogo;
+  if ($('pLogo')) $('pLogo').src = finalLogo;
+
+  if ($('topOfficeName')) $('topOfficeName').textContent = p.officeName;
+  if ($('topTagline')) $('topTagline').textContent = p.tagline || '';
+  document.title = `${p.officeName} | Billing`;
+
+  const design = p.design || DEFAULT_DESIGN;
+  document.body.classList.remove('design-classic', 'design-modern', 'design-minimal');
+  document.body.classList.add(`design-${design}`);
+
+  const invoiceEl = $('invoicePreview');
+  if (invoiceEl) {
+    invoiceEl.classList.remove('design-classic', 'design-modern', 'design-minimal');
+    invoiceEl.classList.add(`design-${design}`);
+  }
+}
+
 function getSettings() {
   try {
     return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
@@ -95,12 +154,20 @@ function loadSettings() {
     .forEach(k => $(k).value = s[k] || '');
   qrDataUrl = s.qrDataUrl || '';
   refreshQrPreview();
+  applyBrandingAndTheme(getProfile());
 }
 
 function refreshQrPreview() {
   $('qrEditorPreview').hidden = !qrDataUrl;
   $('qrEditorPreview').src = qrDataUrl || '';
   $('qrUploadHint').hidden = !!qrDataUrl;
+}
+
+function refreshProfileLogoPreview() {
+  $('profileLogoPreview').src = draftLogoSrc || DEFAULT_LOGO;
+  $('profileLogoHint').textContent = (draftLogoSrc && draftLogoSrc !== DEFAULT_LOGO)
+    ? 'Custom uploaded logo selected'
+    : `Current logo from ${DEFAULT_LOGO}`;
 }
 
 function addItem(data = {}) {
@@ -148,10 +215,9 @@ function getItems() {
 
 function getData() {
   const mode = document.querySelector('input[name="billMode"]:checked').value;
-  const existing = currentId ? allBills().find(b => b.id === currentId) : null;
   return {
     id: currentId || makeId(),
-    profile: existing?.profile || (existing ? DEFAULT_PROFILE : getProfile()),
+    profile: getProfile(),
     mode,
     invoiceNo: $('invoiceNo').value.trim(),
     invoiceDate: $('invoiceDate').value,
@@ -273,12 +339,15 @@ function numberWords(num) {
 }
 
 function updatePreview() {
-  const d = getData(), c = calculate(d), gst = d.mode === 'gst', profile = d.profile || getProfile();
+  const d = getData(), c = calculate(d), gst = d.mode === 'gst', profile = getProfile();
+  applyBrandingAndTheme(profile);
+
   $('pDocTitle').textContent = gst ? 'TAX INVOICE' : 'INVOICE';
   $('pInvoiceNo').textContent = d.invoiceNo || '—';
   $('pInvoiceDate').textContent = dateText(d.invoiceDate);
   $('pDueDate').textContent = dateText(d.dueDate);
   $('pOfficeName').textContent = profile.officeName;
+  $('pTagline').textContent = profile.tagline || '';
   $('pSupplierName').textContent = profile.officeName;
   $('pSupplierAddress').textContent = profile.address;
   $('pSupplierContact').textContent = [
@@ -470,33 +539,74 @@ function showSaved() {
 function openProfile() {
   const p = getProfile();
   $('profileOfficeName').value = p.officeName;
+  $('profileTagline').value = p.tagline || '';
   $('profileAddress').value = p.address;
   $('profileContact').value = p.contact;
   $('profileEmail').value = p.email;
   $('profileWebsite').value = p.website;
+  $('profileColor').value = p.color || DEFAULT_COLOR;
+  $('profileLogoCm').value = p.logoCm || DEFAULT_LOGO_CM;
+  $('profileDesign').value = p.design || DEFAULT_DESIGN;
+  $('profileLogoUpload').value = '';
+  draftLogoSrc = p.logoSrc || DEFAULT_LOGO;
+  refreshProfileLogoPreview();
   $('profileDialog').showModal();
 }
 
 function saveProfile() {
+  const parsedCm = Number($('profileLogoCm').value);
   const profile = {
     officeName: $('profileOfficeName').value.trim() || DEFAULT_PROFILE.officeName,
+    tagline: $('profileTagline').value.trim(),
     address: $('profileAddress').value.trim(),
     contact: $('profileContact').value.trim(),
     email: $('profileEmail').value.trim(),
-    website: $('profileWebsite').value.trim()
+    website: $('profileWebsite').value.trim(),
+    color: $('profileColor').value || DEFAULT_COLOR,
+    logoSrc: draftLogoSrc || DEFAULT_LOGO,
+    logoCm: parsedCm > 0 ? parsedCm : DEFAULT_LOGO_CM,
+    design: $('profileDesign').value || DEFAULT_DESIGN
   };
   const settings = getSettings();
   settings.profile = profile;
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  applyBrandingAndTheme(profile);
   $('profileDialog').close();
   updatePreview();
-  toast('Office profile saved. New invoices will use these details.');
+  toast('Profile updated across web and billing.');
 }
 
 $('profileBtn').onclick = openProfile;
 $('closeProfile').onclick = () => $('profileDialog').close();
 $('cancelProfile').onclick = () => $('profileDialog').close();
 $('saveProfile').onclick = saveProfile;
+$('resetColorBtn').onclick = () => { $('profileColor').value = DEFAULT_COLOR; };
+$('resetLogoBtn').onclick = () => {
+  draftLogoSrc = DEFAULT_LOGO;
+  $('profileLogoUpload').value = '';
+  refreshProfileLogoPreview();
+};
+$('profileLogoUpload').addEventListener('change', e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) {
+    toast('Please select an image file.');
+    return;
+  }
+  if (file.size > 3 * 1024 * 1024) {
+    toast('Please use a logo image smaller than 3 MB.');
+    e.target.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    draftLogoSrc = String(reader.result);
+    refreshProfileLogoPreview();
+    toast('Logo image selected.');
+  };
+  reader.readAsDataURL(file);
+});
+
 $('addItemBtn').onclick = () => addItem();
 $('saveBtn').onclick = saveBill;
 $('previewBtn').onclick = () => { saveSettings(); updatePreview(); toast('Preview updated.'); };
