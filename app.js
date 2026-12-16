@@ -2,24 +2,29 @@ const $ = id => document.getElementById(id);
 const STORAGE_KEY = 'mahizlLabBills_v1';
 const SETTINGS_KEY = 'mahizlLabSettings_v1';
 const DEFAULT_COLOR = '#2e8344';
-const DEFAULT_LOGO = 'assets/LOGO_2.webp';
-const DEFAULT_LOGO_CM = 1.65;
 const DEFAULT_DESIGN = 'classic';
+const DEFAULT_BRAND_ALIGN = 'center';
+const DEFAULT_BRAND_GAP = 0.30;
+
+const DEFAULT_BRAND_IMAGES = [
+  { id: 'img-logo', label: 'Logo Icon', src: 'assets/LOGO_2.webp', heightCm: 1.75, widthCm: 0 },
+  { id: 'img-wordmark', label: 'Office Name Image', src: 'assets/OFFICE NAME_2.webp', heightCm: 1.65, widthCm: 0 }
+];
 
 const DEFAULT_PROFILE = {
   officeName: 'MAHIZL LAB & RESEARCH',
-  tagline: 'மகிழ் ஆய்வகம்',
   address: '#3, Ground Floor, Blue Nile Stay Complex,\nOpp. Registrar Office, Court Bus Stop,\nThiruvaiyaru, Thanjavur - 613204',
   contact: '6382379295',
   email: 'violetpinnacle@gmail.com',
   website: 'violetpinnacle.netlify.app',
   color: DEFAULT_COLOR,
-  logoSrc: DEFAULT_LOGO,
-  logoCm: DEFAULT_LOGO_CM,
-  design: DEFAULT_DESIGN
+  design: DEFAULT_DESIGN,
+  brandAlign: DEFAULT_BRAND_ALIGN,
+  brandGap: DEFAULT_BRAND_GAP,
+  brandImages: DEFAULT_BRAND_IMAGES
 };
 
-let currentId = null, itemCounter = 0, qrDataUrl = '', draftLogoSrc = DEFAULT_LOGO;
+let currentId = null, itemCounter = 0, qrDataUrl = '', draftBrandImages = [];
 const today = new Date().toISOString().slice(0, 10);
 
 function makeId() {
@@ -87,6 +92,33 @@ function darkenHex(hex, percent = 25) {
   return `#${[r, g, b].map(x => Math.round(x * factor).toString(16).padStart(2, '0')).join('')}`;
 }
 
+function getSettings() {
+  try {
+    return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+function getProfile() {
+  const saved = getSettings().profile || {};
+  const images = Array.isArray(saved.brandImages) ? saved.brandImages : DEFAULT_BRAND_IMAGES;
+  return { ...DEFAULT_PROFILE, ...saved, brandImages: images };
+}
+
+function renderBrandImages(container, images, isTopbar = false) {
+  if (!container) return;
+  const list = Array.isArray(images) ? images : [];
+  container.innerHTML = list.map(img => {
+    if (isTopbar) {
+      return `<img src="${esc(img.src)}" alt="${esc(img.label || 'Brand image')}">`;
+    }
+    const hStyle = Number(img.heightCm) > 0 ? `height:${Number(img.heightCm)}cm;` : 'height:1.65cm;';
+    const wStyle = Number(img.widthCm) > 0 ? `width:${Number(img.widthCm)}cm;` : 'width:auto;';
+    return `<img src="${esc(img.src)}" alt="${esc(img.label || 'Brand image')}" style="${hStyle}${wStyle}">`;
+  }).join('');
+}
+
 function applyBrandingAndTheme(profile) {
   const p = { ...DEFAULT_PROFILE, ...(profile || {}) };
   const primary = p.color || DEFAULT_COLOR;
@@ -98,15 +130,13 @@ function applyBrandingAndTheme(profile) {
   document.documentElement.style.setProperty('--green-soft', `rgba(${r}, ${g}, ${b}, 0.10)`);
   document.documentElement.style.setProperty('--green-border', `rgba(${r}, ${g}, ${b}, 0.28)`);
 
-  const cmVal = Number(p.logoCm) > 0 ? Number(p.logoCm) : DEFAULT_LOGO_CM;
-  document.documentElement.style.setProperty('--logo-size', `${cmVal}cm`);
+  const gapVal = Number(p.brandGap) >= 0 ? Number(p.brandGap) : DEFAULT_BRAND_GAP;
+  document.documentElement.style.setProperty('--brand-gap', `${gapVal}cm`);
+  document.documentElement.style.setProperty('--brand-align', p.brandAlign || DEFAULT_BRAND_ALIGN);
 
-  const finalLogo = p.logoSrc || DEFAULT_LOGO;
-  if ($('topLogo')) $('topLogo').src = finalLogo;
-  if ($('pLogo')) $('pLogo').src = finalLogo;
+  renderBrandImages($('topBrandImages'), p.brandImages, true);
+  renderBrandImages($('pBrandImages'), p.brandImages, false);
 
-  if ($('topOfficeName')) $('topOfficeName').textContent = p.officeName;
-  if ($('topTagline')) $('topTagline').textContent = p.tagline || '';
   document.title = `${p.officeName} | Billing`;
 
   const design = p.design || DEFAULT_DESIGN;
@@ -118,18 +148,6 @@ function applyBrandingAndTheme(profile) {
     invoiceEl.classList.remove('design-classic', 'design-modern', 'design-minimal');
     invoiceEl.classList.add(`design-${design}`);
   }
-}
-
-function getSettings() {
-  try {
-    return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
-  } catch {
-    return {};
-  }
-}
-
-function getProfile() {
-  return { ...DEFAULT_PROFILE, ...(getSettings().profile || {}) };
 }
 
 function saveSettings() {
@@ -163,11 +181,73 @@ function refreshQrPreview() {
   $('qrUploadHint').hidden = !!qrDataUrl;
 }
 
-function refreshProfileLogoPreview() {
-  $('profileLogoPreview').src = draftLogoSrc || DEFAULT_LOGO;
-  $('profileLogoHint').textContent = (draftLogoSrc && draftLogoSrc !== DEFAULT_LOGO)
-    ? 'Custom uploaded logo selected'
-    : `Current logo from ${DEFAULT_LOGO}`;
+function renderBrandImagesEditor() {
+  const box = $('brandImagesEditor');
+  if (!draftBrandImages.length) {
+    box.innerHTML = '<p class="hint" style="margin:0;">No header images added. Click "+ Add Image" to upload your logo or office name image.</p>';
+    return;
+  }
+
+  box.innerHTML = draftBrandImages.map((img, idx) => `
+    <div class="brand-img-card" data-idx="${idx}">
+      <div class="brand-img-thumb">
+        <img src="${esc(img.src)}" alt="${esc(img.label || 'Image')}">
+      </div>
+      <div class="brand-img-fields">
+        <div class="form-grid">
+          <label>Label<input type="text" class="bi-label" value="${esc(img.label || '')}" placeholder="e.g. Logo / Office Name"></label>
+          <label>Replace image<input type="file" class="bi-file" accept="image/*"></label>
+        </div>
+        <div class="brand-img-row">
+          <label>Height (cm)<input type="number" class="bi-height" min="0.3" max="12" step="0.05" value="${Number(img.heightCm) || 1.65}"></label>
+          <label>Width (cm, 0 = auto)<input type="number" class="bi-width" min="0" max="20" step="0.05" value="${Number(img.widthCm) || 0}"></label>
+          <div class="brand-img-actions">
+            <button type="button" class="secondary bi-up" title="Move left / up" ${idx === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" class="secondary bi-down" title="Move right / down" ${idx === draftBrandImages.length - 1 ? 'disabled' : ''}>↓</button>
+            <button type="button" class="remove-item bi-del" title="Remove image">✕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  box.querySelectorAll('.brand-img-card').forEach(card => {
+    const idx = Number(card.dataset.idx);
+    card.querySelector('.bi-label').oninput = e => { draftBrandImages[idx].label = e.target.value; };
+    card.querySelector('.bi-height').oninput = e => { draftBrandImages[idx].heightCm = Number(e.target.value) || 1.65; };
+    card.querySelector('.bi-width').oninput = e => { draftBrandImages[idx].widthCm = Number(e.target.value) || 0; };
+
+    card.querySelector('.bi-file').onchange = e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) { toast('Please select an image file.'); return; }
+      if (file.size > 3 * 1024 * 1024) { toast('Please use an image smaller than 3 MB.'); e.target.value = ''; return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        draftBrandImages[idx].src = String(reader.result);
+        renderBrandImagesEditor();
+        toast('Image updated.');
+      };
+      reader.readAsDataURL(file);
+    };
+
+    card.querySelector('.bi-up').onclick = () => {
+      if (idx <= 0) return;
+      [draftBrandImages[idx - 1], draftBrandImages[idx]] = [draftBrandImages[idx], draftBrandImages[idx - 1]];
+      renderBrandImagesEditor();
+    };
+
+    card.querySelector('.bi-down').onclick = () => {
+      if (idx >= draftBrandImages.length - 1) return;
+      [draftBrandImages[idx + 1], draftBrandImages[idx]] = [draftBrandImages[idx], draftBrandImages[idx + 1]];
+      renderBrandImagesEditor();
+    };
+
+    card.querySelector('.bi-del').onclick = () => {
+      draftBrandImages.splice(idx, 1);
+      renderBrandImagesEditor();
+    };
+  });
 }
 
 function addItem(data = {}) {
@@ -346,8 +426,6 @@ function updatePreview() {
   $('pInvoiceNo').textContent = d.invoiceNo || '—';
   $('pInvoiceDate').textContent = dateText(d.invoiceDate);
   $('pDueDate').textContent = dateText(d.dueDate);
-  $('pOfficeName').textContent = profile.officeName;
-  $('pTagline').textContent = profile.tagline || '';
   $('pSupplierName').textContent = profile.officeName;
   $('pSupplierAddress').textContent = profile.address;
   $('pSupplierContact').textContent = [
@@ -539,33 +617,32 @@ function showSaved() {
 function openProfile() {
   const p = getProfile();
   $('profileOfficeName').value = p.officeName;
-  $('profileTagline').value = p.tagline || '';
   $('profileAddress').value = p.address;
   $('profileContact').value = p.contact;
   $('profileEmail').value = p.email;
   $('profileWebsite').value = p.website;
   $('profileColor').value = p.color || DEFAULT_COLOR;
-  $('profileLogoCm').value = p.logoCm || DEFAULT_LOGO_CM;
   $('profileDesign').value = p.design || DEFAULT_DESIGN;
-  $('profileLogoUpload').value = '';
-  draftLogoSrc = p.logoSrc || DEFAULT_LOGO;
-  refreshProfileLogoPreview();
+  $('profileBrandAlign').value = p.brandAlign || DEFAULT_BRAND_ALIGN;
+  $('profileBrandGap').value = Number(p.brandGap) >= 0 ? Number(p.brandGap) : DEFAULT_BRAND_GAP;
+  draftBrandImages = JSON.parse(JSON.stringify(p.brandImages || DEFAULT_BRAND_IMAGES));
+  renderBrandImagesEditor();
   $('profileDialog').showModal();
 }
 
 function saveProfile() {
-  const parsedCm = Number($('profileLogoCm').value);
+  const gapVal = Number($('profileBrandGap').value);
   const profile = {
     officeName: $('profileOfficeName').value.trim() || DEFAULT_PROFILE.officeName,
-    tagline: $('profileTagline').value.trim(),
     address: $('profileAddress').value.trim(),
     contact: $('profileContact').value.trim(),
     email: $('profileEmail').value.trim(),
     website: $('profileWebsite').value.trim(),
     color: $('profileColor').value || DEFAULT_COLOR,
-    logoSrc: draftLogoSrc || DEFAULT_LOGO,
-    logoCm: parsedCm > 0 ? parsedCm : DEFAULT_LOGO_CM,
-    design: $('profileDesign').value || DEFAULT_DESIGN
+    design: $('profileDesign').value || DEFAULT_DESIGN,
+    brandAlign: $('profileBrandAlign').value || DEFAULT_BRAND_ALIGN,
+    brandGap: gapVal >= 0 ? gapVal : DEFAULT_BRAND_GAP,
+    brandImages: draftBrandImages
   };
   const settings = getSettings();
   settings.profile = profile;
@@ -573,7 +650,7 @@ function saveProfile() {
   applyBrandingAndTheme(profile);
   $('profileDialog').close();
   updatePreview();
-  toast('Profile updated across web and billing.');
+  toast('Profile & header images saved across web and billing.');
 }
 
 $('profileBtn').onclick = openProfile;
@@ -581,31 +658,38 @@ $('closeProfile').onclick = () => $('profileDialog').close();
 $('cancelProfile').onclick = () => $('profileDialog').close();
 $('saveProfile').onclick = saveProfile;
 $('resetColorBtn').onclick = () => { $('profileColor').value = DEFAULT_COLOR; };
-$('resetLogoBtn').onclick = () => {
-  draftLogoSrc = DEFAULT_LOGO;
-  $('profileLogoUpload').value = '';
-  refreshProfileLogoPreview();
+
+$('resetBrandImagesBtn').onclick = () => {
+  draftBrandImages = JSON.parse(JSON.stringify(DEFAULT_BRAND_IMAGES));
+  renderBrandImagesEditor();
+  toast('Default images restored.');
 };
-$('profileLogoUpload').addEventListener('change', e => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  if (!file.type.startsWith('image/')) {
-    toast('Please select an image file.');
-    return;
-  }
-  if (file.size > 3 * 1024 * 1024) {
-    toast('Please use a logo image smaller than 3 MB.');
-    e.target.value = '';
-    return;
-  }
-  const reader = new FileReader();
-  reader.onload = () => {
-    draftLogoSrc = String(reader.result);
-    refreshProfileLogoPreview();
-    toast('Logo image selected.');
+
+$('addBrandImageBtn').onclick = () => {
+  const picker = document.createElement('input');
+  picker.type = 'file';
+  picker.accept = 'image/*';
+  picker.onchange = e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { toast('Please select an image file.'); return; }
+    if (file.size > 3 * 1024 * 1024) { toast('Please use an image smaller than 3 MB.'); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      draftBrandImages.push({
+        id: makeId(),
+        label: file.name.replace(/\.[^.]+$/, ''),
+        src: String(reader.result),
+        heightCm: 1.65,
+        widthCm: 0
+      });
+      renderBrandImagesEditor();
+      toast('New header image added.');
+    };
+    reader.readAsDataURL(file);
   };
-  reader.readAsDataURL(file);
-});
+  picker.click();
+};
 
 $('addItemBtn').onclick = () => addItem();
 $('saveBtn').onclick = saveBill;
