@@ -11,7 +11,5 @@ HOW TO USE:
 3. Keep your assets folder beside them, including assets/LOGO_2.webp.
 4. Open index.html in Chrome.
 
-The QR image can be uploaded or changed from the Bank & Payment Details section.
-The bank details are editable in the billing workspace.
-
-Note: This package does not include your logo image asset. Place LOGO_2.webp inside your assets folder.
+Office name, logo image, logo size (in cm), billing color, and design style can be customized from the Profile button.
+The QR image and bank details can be updated from the Bank & Payment Details section.
