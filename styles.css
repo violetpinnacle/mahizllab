@@ -3,6 +3,10 @@
   --green-dark: #216131;
   --green-soft: #eef7f0;
   --green-border: #c9decb;
+  --seller-box-bg: #f1f1f2;
+  --buyer-box-bg: #f1f1f2;
+  --table-head-bg: #4b4b4d;
+  --table-head-ink: #ffffff;
   --brand-gap: 0.3cm;
   --brand-align: center;
   --ink: #222723;
@@ -39,7 +43,7 @@ body {
 .brand {
   display: flex;
   align-items: var(--brand-align, center);
-  gap: 10px;
+  gap: var(--brand-gap, 0.3cm);
   flex-wrap: wrap;
 }
 
@@ -408,10 +412,17 @@ button {
 }
 
 .address-card {
-  background: #f1f1f2;
   border-radius: 5px;
   padding: 19px 20px;
   min-height: 150px;
+}
+
+.seller-card {
+  background: var(--seller-box-bg, #f1f1f2);
+}
+
+.buyer-card {
+  background: var(--buyer-box-bg, #f1f1f2);
 }
 
 .address-card h3 {
@@ -458,12 +469,12 @@ button {
 }
 
 .invoice-table th {
-  background: #4b4b4d;
-  color: #fff;
+  background: var(--table-head-bg, #4b4b4d);
+  color: var(--table-head-ink, #fff);
   text-align: center;
   padding: 12px 5px;
   font-size: 10px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .invoice-table th:first-child {
@@ -676,12 +687,7 @@ body.design-modern .editor {
 }
 
 .invoice.design-modern .address-card {
-  background: var(--green-soft);
   border-left: 3px solid var(--green);
-}
-
-.invoice.design-modern .invoice-table th {
-  background: var(--green-dark);
 }
 
 body.design-minimal .topbar {
@@ -689,12 +695,7 @@ body.design-minimal .topbar {
 }
 
 .invoice.design-minimal .address-card {
-  background: #fff;
   border: 1px solid #dfe5df;
-}
-
-.invoice.design-minimal .invoice-table th {
-  background: var(--green);
 }
 
 dialog {
@@ -988,16 +989,19 @@ dialog::backdrop {
   .address-card {
     min-height: 35mm;
     padding: 5mm;
-    background: #f1f1f2 !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
+  .seller-card {
+    background: var(--seller-box-bg, #f1f1f2) !important;
+  }
+  .buyer-card {
+    background: var(--buyer-box-bg, #f1f1f2) !important;
+  }
   .invoice.design-modern .address-card {
-    background: var(--green-soft) !important;
     border-left: 3px solid var(--green) !important;
   }
   .invoice.design-minimal .address-card {
-    background: #fff !important;
     border: 1px solid #dfe5df !important;
   }
   .address-card h3 {
@@ -1013,18 +1017,12 @@ dialog::backdrop {
     margin-bottom: 7mm;
   }
   .invoice-table th {
-    background: #4b4b4d !important;
-    color: #fff !important;
+    background: var(--table-head-bg, #4b4b4d) !important;
+    color: var(--table-head-ink, #fff) !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
     padding: 3mm 1.2mm;
     font-size: 7.5pt;
-  }
-  .invoice.design-modern .invoice-table th {
-    background: var(--green-dark) !important;
-  }
-  .invoice.design-minimal .invoice-table th {
-    background: var(--green) !important;
   }
   .invoice-table td {
     padding: 4mm 1mm;
