@@ -6,7 +6,10 @@
 </head>
 <body>
 <header class="topbar no-print">
-  <div class="brand"><img src="assets/mahizl-logo.webp" alt="Mahizl Lab logo"><div><strong>மகிழ் ஆய்வகம்</strong><small>Lab &amp; Research</small></div></div>
+  <div class="brand">
+  <img class="brand-logo" src="assets/mahizl-logo.webp" alt="Mahizl Lab Logo">
+  <img class="brand-wordmark" src="assets/mahizl-wordmark.webp" alt="மகிழ் ஆய்வகம் - MAHIZL LAB & RESEARCH">
+</div>
   <div class="top-actions"><button class="secondary" id="newBtn">New bill</button><button class="secondary" id="savedBtn">Saved bills</button><button class="secondary" id="profileBtn">Profile</button><button class="primary" id="printBtn">Print / Save PDF</button></div>
 </header>
 <main class="workspace">
@@ -49,8 +52,9 @@
 <article class="invoice" id="invoicePreview">
   <div class="invoice-head">
     <div class="invoice-meta"><h1 id="pDocTitle">TAX INVOICE</h1><div class="meta-line"><span>Invoice #</span><strong id="pInvoiceNo">—</strong></div><div class="meta-line"><span>Invoice Date</span><strong id="pInvoiceDate">—</strong></div><div class="meta-line"><span>Due Date</span><strong id="pDueDate">—</strong></div></div>
-    <div class="invoice-brand"><img id="pLogo" src="assets/mahizl-wordmark.webp" alt="Mahizl Lab logo"><div><strong id="pOfficeName">மகிழ் ஆய்வகம்</strong><small>Lab &amp; Research</small></div></div>
-  </div>
+    <div class="invoice-brand">
+  <img src="assets/mahizl-wordmark.webp" alt="மகிழ் ஆய்வகம் - MAHIZL LAB & RESEARCH">
+</div>
   <div class="address-row">
     <section class="address-card"><h3>Billed by</h3><strong id="pSupplierName">மகிழ் ஆய்வகம்</strong><p id="pSupplierAddress"></p><p id="pSupplierContact"></p><p id="pSupplierGstin"></p></section>
     <section class="address-card"><h3>Billed to</h3><strong id="pCustomerName">Customer name</strong><p id="pCustomerAddress">Customer address</p><p id="pCustomerContact"></p><p id="pCustomerGstin"></p><p id="pCustomerPan"></p></section>
