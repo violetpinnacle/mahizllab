@@ -1,7 +1,9 @@
 :root {
   --green: #2e8344;
   --green-dark: #216131;
-  --accent: #f28c00;
+  --green-soft: #eef7f0;
+  --green-border: #c9decb;
+  --logo-size: 1.65cm;
   --ink: #222723;
   --muted: #69756c;
   --line: #dde5df;
@@ -68,7 +70,7 @@ body {
 }
 
 button {
-  border: 1px solid #c9decb;
+  border: 1px solid var(--green-border);
   border-radius: 6px;
   padding: 10px 14px;
   font-weight: 700;
@@ -84,7 +86,7 @@ button {
 }
 
 .secondary {
-  background: #eef7f0;
+  background: var(--green-soft);
   color: var(--green-dark);
 }
 
@@ -132,7 +134,7 @@ button {
 
 .status {
   font-size: 10px;
-  background: #e8f5eb;
+  background: var(--green-soft);
   color: var(--green-dark);
   padding: 6px 9px;
   border-radius: 20px;
@@ -140,7 +142,7 @@ button {
 
 .mode-switch {
   display: flex;
-  background: #eef7f0;
+  background: var(--green-soft);
   padding: 5px;
   border-radius: 7px;
   margin-bottom: 17px;
@@ -186,7 +188,8 @@ button {
 .form-grid textarea,
 .form-grid select,
 .optional-panel textarea,
-.optional-panel input:not([type=file]) {
+.optional-panel input:not([type=file]),
+.profile-form select {
   width: 100%;
   border: 1px solid #d5e0d8;
   border-radius: 5px;
@@ -402,8 +405,8 @@ button {
 }
 
 .invoice-brand img {
-  width: 62px;
-  height: 62px;
+  width: var(--logo-size, 1.65cm);
+  height: var(--logo-size, 1.65cm);
   object-fit: contain;
 }
 
@@ -683,6 +686,42 @@ button {
   font-size: 9px;
 }
 
+/* Design Variants (Applies to Web + Bill Preview + Print) */
+body.design-modern .topbar {
+  border-bottom: 3px solid var(--green);
+}
+
+body.design-modern .editor {
+  border-top: 4px solid var(--green);
+}
+
+.invoice.design-modern .invoice-head {
+  border-bottom: 2px solid var(--green);
+  padding-bottom: 16px;
+}
+
+.invoice.design-modern .address-card {
+  background: var(--green-soft);
+  border-left: 3px solid var(--green);
+}
+
+.invoice.design-modern .invoice-table th {
+  background: var(--green-dark);
+}
+
+body.design-minimal .topbar {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.invoice.design-minimal .address-card {
+  background: #fff;
+  border: 1px solid #dfe5df;
+}
+
+.invoice.design-minimal .invoice-table th {
+  background: var(--green);
+}
+
 dialog {
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -752,6 +791,56 @@ dialog::backdrop {
   display: none !important;
 }
 
+.profile-intro {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 0 0 16px;
+}
+
+.profile-form {
+  display: grid;
+  gap: 12px;
+}
+
+.profile-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #505e54;
+}
+
+.profile-form input,
+.profile-form textarea {
+  width: 100%;
+  border: 1px solid #d5e0d8;
+  border-radius: 5px;
+  padding: 10px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--ink);
+  background: #fff;
+  resize: vertical;
+}
+
+.color-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.color-control input[type="color"] {
+  width: 54px;
+  height: 36px;
+  padding: 2px;
+  border: 1px solid #d5e0d8;
+  border-radius: 5px;
+  background: #fff;
+  cursor: pointer;
+}
+
 @media (max-width: 1100px) {
   .workspace {
     grid-template-columns: 1fr;
@@ -780,8 +869,8 @@ dialog::backdrop {
     font-size: 16px;
   }
   .invoice-brand img {
-    width: 45px;
-    height: 45px;
+    width: var(--logo-size, 45px);
+    height: var(--logo-size, 45px);
   }
   .address-row {
     gap: 8px;
@@ -866,6 +955,10 @@ dialog::backdrop {
   .invoice-meta h1 {
     font-size: 25pt;
   }
+  .invoice-brand img {
+    width: var(--logo-size, 1.65cm);
+    height: var(--logo-size, 1.65cm);
+  }
   .address-row {
     gap: 5mm;
     margin-top: 2mm;
@@ -876,6 +969,14 @@ dialog::backdrop {
     background: #f1f1f2 !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+  }
+  .invoice.design-modern .address-card {
+    background: var(--green-soft) !important;
+    border-left: 3px solid var(--green) !important;
+  }
+  .invoice.design-minimal .address-card {
+    background: #fff !important;
+    border: 1px solid #dfe5df !important;
   }
   .address-card h3 {
     font-size: 12pt;
@@ -896,6 +997,12 @@ dialog::backdrop {
     -webkit-print-color-adjust: exact;
     padding: 3mm 1.2mm;
     font-size: 7.5pt;
+  }
+  .invoice.design-modern .invoice-table th {
+    background: var(--green-dark) !important;
+  }
+  .invoice.design-minimal .invoice-table th {
+    background: var(--green) !important;
   }
   .invoice-table td {
     padding: 4mm 1mm;
@@ -948,38 +1055,4 @@ dialog::backdrop {
   .totals-column {
     break-inside: avoid;
   }
-}
-
-.profile-intro {
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--muted);
-  margin: 0 0 16px;
-}
-
-.profile-form {
-  display: grid;
-  gap: 12px;
-}
-
-.profile-form label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 700;
-  color: #505e54;
-}
-
-.profile-form input,
-.profile-form textarea {
-  width: 100%;
-  border: 1px solid #d5e0d8;
-  border-radius: 5px;
-  padding: 10px;
-  font: inherit;
-  font-size: 12px;
-  color: var(--ink);
-  background: #fff;
-  resize: vertical;
 }
