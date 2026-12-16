@@ -141,7 +141,7 @@
       </div>
 
       <div class="address-row">
-        <section class="address-card">
+        <section class="address-card seller-card">
           <h3>Billed by</h3>
           <strong id="pSupplierName">MAHIZL LAB &amp; RESEARCH</strong>
           <p id="pSupplierAddress">#3, Ground Floor, Blue Nile Stay Complex,
@@ -153,7 +153,7 @@ Web: violetpinnacle.netlify.app</p>
           <p id="pSupplierGstin"></p>
         </section>
 
-        <section class="address-card">
+        <section class="address-card buyer-card">
           <h3>Billed to</h3>
           <strong id="pCustomerName">Customer name</strong>
           <p id="pCustomerAddress">Customer address</p>
@@ -235,7 +235,7 @@ Web: violetpinnacle.netlify.app</p>
     <h2>Office Profile &amp; Header Images</h2>
     <button class="icon-btn" id="closeProfile">✕</button>
   </div>
-  <p class="profile-intro">Upload your logo, office name image, or additional header images, and adjust each image's size (in cm) and alignment.</p>
+  <p class="profile-intro">Upload your logo, office name image, or additional header images, and customize box/table colors and alignment.</p>
   <div class="profile-form">
     <label>Office name (for Billed By &amp; Footer)<input id="profileOfficeName" value="MAHIZL LAB &amp; RESEARCH"></label>
     <label>Address<textarea id="profileAddress" rows="3">#3, Ground Floor, Blue Nile Stay Complex,
@@ -264,17 +264,39 @@ Thiruvaiyaru, Thanjavur - 613204</textarea></label>
     </div>
 
     <div class="form-grid">
-      <label>Image alignment
-        <select id="profileBrandAlign">
-          <option value="center">Center aligned</option>
-          <option value="flex-start">Top aligned</option>
-          <option value="flex-end">Bottom aligned</option>
-        </select>
+      <label>Seller box ("Billed by") color
+        <div class="color-control">
+          <input id="profileSellerBoxColor" type="color" value="#f1f1f2">
+          <button type="button" class="secondary small" id="resetSellerBoxBtn">Reset</button>
+        </div>
+      </label>
+      <label>Buyer box ("Billed to") color
+        <div class="color-control">
+          <input id="profileBuyerBoxColor" type="color" value="#f1f1f2">
+          <button type="button" class="secondary small" id="resetBuyerBoxBtn">Reset</button>
+        </div>
+      </label>
+    </div>
+
+    <div class="form-grid">
+      <label>Table headings color
+        <div class="color-control">
+          <input id="profileTableHeadColor" type="color" value="#4b4b4d">
+          <button type="button" class="secondary small" id="resetTableHeadBtn">Reset</button>
+        </div>
       </label>
       <label>Space between images (cm)
         <input id="profileBrandGap" type="number" min="0" max="5" step="0.05" value="0.30">
       </label>
     </div>
+
+    <label>Image alignment
+      <select id="profileBrandAlign">
+        <option value="center">Center aligned</option>
+        <option value="flex-start">Top aligned</option>
+        <option value="flex-end">Bottom aligned</option>
+      </select>
+    </label>
 
     <div class="brand-images-section">
       <div class="items-title" style="margin: 6px 0 8px;">
