@@ -232,17 +232,16 @@ Web: violetpinnacle.netlify.app</p>
 
 <dialog id="profileDialog">
   <div class="dialog-head">
-    <h2>Office Profile, Buyer, Bank &amp; Header Images</h2>
+    <h2>Office Profile &amp; Header Images</h2>
     <button class="icon-btn" id="closeProfile">✕</button>
   </div>
-  <p class="profile-intro">Manage your office profile, default buyer/customer details, bank account details, colors, and header images.</p>
+  <p class="profile-intro">Upload your logo, office name image, or additional header images, and customize your GSTIN, box/table colors, and alignment.</p>
   <div class="profile-form">
-    <h3 class="profile-subhead">Seller / Office Details</h3>
     <div class="form-grid">
       <label>Office name (for Billed By &amp; Footer)<input id="profileOfficeName" value="MAHIZL LAB &amp; RESEARCH"></label>
       <label>Your GSTIN<input id="profileGstin" placeholder="15-character GSTIN"></label>
     </div>
-    <label>Office address<textarea id="profileAddress" rows="3">#3, Ground Floor, Blue Nile Stay Complex,
+    <label>Address<textarea id="profileAddress" rows="3">#3, Ground Floor, Blue Nile Stay Complex,
 Opp. Registrar Office, Court Bus Stop,
 Thiruvaiyaru, Thanjavur - 613204</textarea></label>
     <div class="form-grid">
@@ -251,42 +250,6 @@ Thiruvaiyaru, Thanjavur - 613204</textarea></label>
     </div>
     <label>Website<input id="profileWebsite" value="violetpinnacle.netlify.app"></label>
 
-    <div class="profile-section-box">
-      <div class="items-title" style="margin: 0 0 8px;">
-        <h3 class="profile-subhead" style="margin: 0;">Default Buyer / Customer Details</h3>
-        <button type="button" class="secondary small" id="applyBuyerToBillBtn">Apply to Current Bill</button>
-      </div>
-      <div class="form-grid">
-        <label>Default buyer / client name<input id="profileBuyerName" placeholder="Client / Buyer name"></label>
-        <label>Default buyer GSTIN<input id="profileBuyerGstin" placeholder="15-character GSTIN"></label>
-        <label>Default buyer mobile<input id="profileBuyerPhone" placeholder="Mobile number"></label>
-        <label>Default buyer email<input id="profileBuyerEmail" type="email" placeholder="Email address"></label>
-        <label>Default buyer PAN<input id="profileBuyerPan" placeholder="PAN (optional)"></label>
-        <label>Default place of supply<input id="profileBuyerPlaceSupply" placeholder="Tamil Nadu"></label>
-        <label class="span-2">Default billing address<textarea id="profileBuyerAddress" rows="2" placeholder="Full billing address"></textarea></label>
-      </div>
-    </div>
-
-    <div class="profile-section-box">
-      <h3 class="profile-subhead" style="margin-top: 0;">Default Bank &amp; Payment Details</h3>
-      <div class="form-grid">
-        <label>Account holder name<input id="profileBankAccountName" placeholder="Account holder name"></label>
-        <label>Bank name<input id="profileBankName" placeholder="Bank name"></label>
-        <label>Account number<input id="profileBankAccountNumber" placeholder="Account number"></label>
-        <label>IFSC code<input id="profileBankIfsc" placeholder="IFSC code"></label>
-        <label>Account type<input id="profileBankAccountType" placeholder="Savings / Current"></label>
-        <label>Branch<input id="profileBankBranch" placeholder="Branch name"></label>
-        <label>UPI ID<input id="profileBankUpi" placeholder="name@bank"></label>
-        <label>QR image<input id="profileQrUpload" type="file" accept="image/*"></label>
-      </div>
-      <div class="qr-editor-preview">
-        <img id="profileQrPreview" alt="Profile payment QR preview" hidden>
-        <span id="profileQrHint">Upload default UPI QR image.</span>
-        <button type="button" class="secondary small" id="profileRemoveQrBtn">Remove QR</button>
-      </div>
-    </div>
-
-    <h3 class="profile-subhead">Colors &amp; Layout Style</h3>
     <div class="form-grid">
       <label>Billing color
         <div class="color-control">
@@ -340,7 +303,7 @@ Thiruvaiyaru, Thanjavur - 613204</textarea></label>
 
     <div class="brand-images-section">
       <div class="items-title" style="margin: 6px 0 8px;">
-        <h3 class="profile-subhead" style="margin: 0;">Header Images (Logo, Office Name, Badges)</h3>
+        <h3 style="font-size: 13px; margin: 0;">Header Images (Logo, Office Name, Badges)</h3>
         <div style="display: flex; gap: 6px;">
           <button type="button" class="secondary small" id="resetBrandImagesBtn">Reset Defaults</button>
           <button type="button" class="primary small" id="addBrandImageBtn">+ Add Image</button>
