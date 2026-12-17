@@ -11,4 +11,4 @@ HOW TO USE:
 3. Keep your assets folder beside them, including assets/LOGO_2.webp and assets/OFFICE NAME_2.webp.
 4. Open index.html in Chrome.
 
-Use the Profile button to manage your office details, GSTIN, default buyer/customer details, bank account details & QR image, box/table colors, and header images.
+Use the Profile button to set your GSTIN, upload or resize (in cm) header images, and customize box and table heading colors.
