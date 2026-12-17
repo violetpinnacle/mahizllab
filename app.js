@@ -14,26 +14,6 @@ const DEFAULT_BRAND_IMAGES = [
   { id: 'img-wordmark', label: 'Office Name Image', src: 'assets/OFFICE NAME_2.webp', heightCm: 1.65, widthCm: 0 }
 ];
 
-const DEFAULT_BUYER = {
-  name: '',
-  gstin: '',
-  phone: '',
-  email: '',
-  pan: '',
-  placeSupply: '',
-  address: ''
-};
-
-const DEFAULT_BANK = {
-  accountName: '',
-  bankName: '',
-  accountNumber: '',
-  ifsc: '',
-  accountType: '',
-  branch: '',
-  upi: ''
-};
-
 const DEFAULT_PROFILE = {
   officeName: 'MAHIZL LAB & RESEARCH',
   gstin: '',
@@ -48,13 +28,10 @@ const DEFAULT_PROFILE = {
   design: DEFAULT_DESIGN,
   brandAlign: DEFAULT_BRAND_ALIGN,
   brandGap: DEFAULT_BRAND_GAP,
-  brandImages: DEFAULT_BRAND_IMAGES,
-  buyer: DEFAULT_BUYER,
-  bank: DEFAULT_BANK,
-  qrDataUrl: ''
+  brandImages: DEFAULT_BRAND_IMAGES
 };
 
-let currentId = null, itemCounter = 0, qrDataUrl = '', draftQrDataUrl = '', draftBrandImages = [];
+let currentId = null, itemCounter = 0, qrDataUrl = '', draftBrandImages = [];
 const today = new Date().toISOString().slice(0, 10);
 
 function makeId() {
@@ -139,13 +116,7 @@ function getSettings() {
 function getProfile() {
   const saved = getSettings().profile || {};
   const images = Array.isArray(saved.brandImages) ? saved.brandImages : DEFAULT_BRAND_IMAGES;
-  return {
-    ...DEFAULT_PROFILE,
-    ...saved,
-    brandImages: images,
-    buyer: { ...DEFAULT_BUYER, ...(saved.buyer || {}) },
-    bank: { ...DEFAULT_BANK, ...(saved.bank || {}) }
-  };
+  return { ...DEFAULT_PROFILE, ...saved, brandImages: images };
 }
 
 function renderBrandImages(container, images, isTopbar = false) {
@@ -203,7 +174,6 @@ function applyBrandingAndTheme(profile) {
 
 function saveSettings() {
   const previous = getSettings();
-  const prevProfile = { ...DEFAULT_PROFILE, ...(previous.profile || {}) };
   const s = {
     ...previous,
     bankAccountName: $('bankAccountName').value,
@@ -213,55 +183,21 @@ function saveSettings() {
     bankAccountType: $('bankAccountType').value,
     bankBranch: $('bankBranch').value,
     bankUpi: $('bankUpi').value,
-    qrDataUrl,
-    profile: {
-      ...prevProfile,
-      bank: {
-        accountName: $('bankAccountName').value,
-        bankName: $('bankName').value,
-        accountNumber: $('bankAccountNumber').value,
-        ifsc: $('bankIfsc').value,
-        accountType: $('bankAccountType').value,
-        branch: $('bankBranch').value,
-        upi: $('bankUpi').value
-      },
-      qrDataUrl
-    }
+    qrDataUrl
   };
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
 }
 
-function loadSettings(applyBuyerDefaults = false) {
+function loadSettings() {
   const s = getSettings();
-  const profile = getProfile();
-  const bank = profile.bank || {};
-
-  $('bankAccountName').value = s.bankAccountName ?? bank.accountName ?? '';
-  $('bankName').value = s.bankName ?? bank.bankName ?? '';
-  $('bankAccountNumber').value = s.bankAccountNumber ?? bank.accountNumber ?? '';
-  $('bankIfsc').value = s.bankIfsc ?? bank.ifsc ?? '';
-  $('bankAccountType').value = s.bankAccountType ?? bank.accountType ?? '';
-  $('bankBranch').value = s.bankBranch ?? bank.branch ?? '';
-  $('bankUpi').value = s.bankUpi ?? bank.upi ?? '';
-
-  qrDataUrl = s.qrDataUrl || profile.qrDataUrl || '';
+  ['bankAccountName', 'bankName', 'bankAccountNumber', 'bankIfsc', 'bankAccountType', 'bankBranch', 'bankUpi']
+    .forEach(k => $(k).value = s[k] || '');
+  qrDataUrl = s.qrDataUrl || '';
   refreshQrPreview();
-
+  const profile = getProfile();
   if (!currentId && profile.gstin && !$('supplierGstin').value) {
     $('supplierGstin').value = profile.gstin;
   }
-
-  if (applyBuyerDefaults && !currentId) {
-    const b = profile.buyer || {};
-    if (b.name) $('customerName').value = b.name;
-    if (b.gstin) $('customerGstin').value = b.gstin;
-    if (b.phone) $('customerPhone').value = b.phone;
-    if (b.email) $('customerEmail').value = b.email;
-    if (b.pan) $('customerPan').value = b.pan;
-    if (b.placeSupply) $('placeSupply').value = b.placeSupply;
-    if (b.address) $('customerAddress').value = b.address;
-  }
-
   applyBrandingAndTheme(profile);
 }
 
@@ -269,12 +205,6 @@ function refreshQrPreview() {
   $('qrEditorPreview').hidden = !qrDataUrl;
   $('qrEditorPreview').src = qrDataUrl || '';
   $('qrUploadHint').hidden = !!qrDataUrl;
-}
-
-function refreshProfileQrPreview() {
-  $('profileQrPreview').hidden = !draftQrDataUrl;
-  $('profileQrPreview').src = draftQrDataUrl || '';
-  $('profileQrHint').hidden = !!draftQrDataUrl;
 }
 
 function renderBrandImagesEditor() {
@@ -682,7 +612,7 @@ function newBill() {
   $('itemsEditor').innerHTML = '';
   itemCounter = 0;
   addItem();
-  loadSettings(true);
+  loadSettings();
   $('editStatus').textContent = 'New invoice';
   updatePreview();
 }
@@ -715,36 +645,12 @@ function showSaved() {
 
 function openProfile() {
   const p = getProfile();
-  const buyer = p.buyer || DEFAULT_BUYER;
-  const bank = p.bank || DEFAULT_BANK;
-
   $('profileOfficeName').value = p.officeName;
   $('profileGstin').value = p.gstin || $('supplierGstin').value || '';
   $('profileAddress').value = p.address;
   $('profileContact').value = p.contact;
   $('profileEmail').value = p.email;
   $('profileWebsite').value = p.website;
-
-  $('profileBuyerName').value = buyer.name || '';
-  $('profileBuyerGstin').value = buyer.gstin || '';
-  $('profileBuyerPhone').value = buyer.phone || '';
-  $('profileBuyerEmail').value = buyer.email || '';
-  $('profileBuyerPan').value = buyer.pan || '';
-  $('profileBuyerPlaceSupply').value = buyer.placeSupply || '';
-  $('profileBuyerAddress').value = buyer.address || '';
-
-  $('profileBankAccountName').value = bank.accountName || $('bankAccountName').value || '';
-  $('profileBankName').value = bank.bankName || $('bankName').value || '';
-  $('profileBankAccountNumber').value = bank.accountNumber || $('bankAccountNumber').value || '';
-  $('profileBankIfsc').value = bank.ifsc || $('bankIfsc').value || '';
-  $('profileBankAccountType').value = bank.accountType || $('bankAccountType').value || '';
-  $('profileBankBranch').value = bank.branch || $('bankBranch').value || '';
-  $('profileBankUpi').value = bank.upi || $('bankUpi').value || '';
-
-  draftQrDataUrl = p.qrDataUrl || qrDataUrl || '';
-  $('profileQrUpload').value = '';
-  refreshProfileQrPreview();
-
   $('profileColor').value = p.color || DEFAULT_COLOR;
   $('profileSellerBoxColor').value = p.sellerBoxColor || DEFAULT_SELLER_BOX;
   $('profileBuyerBoxColor').value = p.buyerBoxColor || DEFAULT_BUYER_BOX;
@@ -757,40 +663,9 @@ function openProfile() {
   $('profileDialog').showModal();
 }
 
-function applyBuyerInputsToCurrentBill() {
-  $('customerName').value = $('profileBuyerName').value.trim();
-  $('customerGstin').value = $('profileBuyerGstin').value.trim().toUpperCase();
-  $('customerPhone').value = $('profileBuyerPhone').value.trim();
-  $('customerEmail').value = $('profileBuyerEmail').value.trim();
-  $('customerPan').value = $('profileBuyerPan').value.trim().toUpperCase();
-  $('placeSupply').value = $('profileBuyerPlaceSupply').value.trim();
-  $('customerAddress').value = $('profileBuyerAddress').value.trim();
-  updatePreview();
-  toast('Buyer details applied to current bill.');
-}
-
 function saveProfile() {
   const gapVal = Number($('profileBrandGap').value);
   const gstinVal = $('profileGstin').value.trim().toUpperCase();
-  const buyer = {
-    name: $('profileBuyerName').value.trim(),
-    gstin: $('profileBuyerGstin').value.trim().toUpperCase(),
-    phone: $('profileBuyerPhone').value.trim(),
-    email: $('profileBuyerEmail').value.trim(),
-    pan: $('profileBuyerPan').value.trim().toUpperCase(),
-    placeSupply: $('profileBuyerPlaceSupply').value.trim(),
-    address: $('profileBuyerAddress').value.trim()
-  };
-  const bank = {
-    accountName: $('profileBankAccountName').value.trim(),
-    bankName: $('profileBankName').value.trim(),
-    accountNumber: $('profileBankAccountNumber').value.trim(),
-    ifsc: $('profileBankIfsc').value.trim().toUpperCase(),
-    accountType: $('profileBankAccountType').value.trim(),
-    branch: $('profileBankBranch').value.trim(),
-    upi: $('profileBankUpi').value.trim()
-  };
-
   const profile = {
     officeName: $('profileOfficeName').value.trim() || DEFAULT_PROFILE.officeName,
     gstin: gstinVal,
@@ -805,67 +680,22 @@ function saveProfile() {
     design: $('profileDesign').value || DEFAULT_DESIGN,
     brandAlign: $('profileBrandAlign').value || DEFAULT_BRAND_ALIGN,
     brandGap: gapVal >= 0 ? gapVal : DEFAULT_BRAND_GAP,
-    brandImages: draftBrandImages,
-    buyer,
-    bank,
-    qrDataUrl: draftQrDataUrl
+    brandImages: draftBrandImages
   };
-
-  $('supplierGstin').value = gstinVal;
-  $('bankAccountName').value = bank.accountName;
-  $('bankName').value = bank.bankName;
-  $('bankAccountNumber').value = bank.accountNumber;
-  $('bankIfsc').value = bank.ifsc;
-  $('bankAccountType').value = bank.accountType;
-  $('bankBranch').value = bank.branch;
-  $('bankUpi').value = bank.upi;
-  qrDataUrl = draftQrDataUrl;
-  refreshQrPreview();
-
   const settings = getSettings();
   settings.profile = profile;
-  settings.bankAccountName = bank.accountName;
-  settings.bankName = bank.bankName;
-  settings.bankAccountNumber = bank.accountNumber;
-  settings.bankIfsc = bank.ifsc;
-  settings.bankAccountType = bank.accountType;
-  settings.bankBranch = bank.branch;
-  settings.bankUpi = bank.upi;
-  settings.qrDataUrl = qrDataUrl;
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-
+  $('supplierGstin').value = gstinVal;
   applyBrandingAndTheme(profile);
   $('profileDialog').close();
   updatePreview();
-  toast('Profile, buyer, bank & header images saved.');
+  toast('Profile, GSTIN, colors & header images saved.');
 }
 
 $('profileBtn').onclick = openProfile;
 $('closeProfile').onclick = () => $('profileDialog').close();
 $('cancelProfile').onclick = () => $('profileDialog').close();
 $('saveProfile').onclick = saveProfile;
-$('applyBuyerToBillBtn').onclick = applyBuyerInputsToCurrentBill;
-
-$('profileQrUpload').addEventListener('change', e => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  if (!file.type.startsWith('image/')) { toast('Please select an image file.'); return; }
-  if (file.size > 3 * 1024 * 1024) { toast('Please use a QR image smaller than 3 MB.'); e.target.value = ''; return; }
-  const reader = new FileReader();
-  reader.onload = () => {
-    draftQrDataUrl = String(reader.result);
-    refreshProfileQrPreview();
-    toast('Profile QR image selected.');
-  };
-  reader.readAsDataURL(file);
-});
-
-$('profileRemoveQrBtn').onclick = () => {
-  draftQrDataUrl = '';
-  $('profileQrUpload').value = '';
-  refreshProfileQrPreview();
-};
-
 $('resetColorBtn').onclick = () => { $('profileColor').value = DEFAULT_COLOR; };
 $('resetSellerBoxBtn').onclick = () => { $('profileSellerBoxColor').value = DEFAULT_SELLER_BOX; };
 $('resetBuyerBoxBtn').onclick = () => { $('profileBuyerBoxColor').value = DEFAULT_BUYER_BOX; };
@@ -955,7 +785,7 @@ $('removeQrBtn').onclick = () => {
   toast('QR image removed.');
 };
 
-loadSettings(false);
+loadSettings();
 $('invoiceDate').value = today;
 $('invoiceNo').value = nextInvoiceNumber();
 addItem();
